@@ -7,6 +7,8 @@ int VectorNew(Vector *v, size_t item_size)
     v->capacity = 2;
     if ((v->data = malloc(v->capacity * v->item_size)) == NULL)
     {
+        v->item_size = 0;
+        v->capacity = 0;
         return 1;
     }
     return 0;
@@ -17,11 +19,12 @@ int VectorAdd(Vector *v, const void *item)
     if (v->count == v->capacity)
     {
         unsigned char *tmp;
-        v->capacity <<= 1;
-        if ((tmp = realloc(v->data, v->capacity * v->item_size)) == NULL)
+        size_t nc = v->capacity << 1;
+        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
             return 1;
         }
+        v->capacity = nc;
         v->data = tmp;
     }
     memcpy(v->data + (v->count * v->item_size), item, v->item_size);
@@ -31,7 +34,7 @@ int VectorAdd(Vector *v, const void *item)
 
 int VectorRemoveAt(Vector *v, size_t index)
 {
-    if (index >= v->count || index < 0)
+    if (index >= v->count)
     {
         return 1;
     }
@@ -82,7 +85,7 @@ int __VectorRemoveStr(Vector *v, const char *value)
 
 int VectorRemoveRange(Vector *v, size_t a, size_t b)
 {
-    if (a < 0 || a >= b || b < 0 || b >= v->count)
+    if (a > b || b >= v->count)
     {
         return 1;
     }
@@ -128,18 +131,19 @@ int __VectorContainsStr(Vector *v, const char *value)
 
 int VectorInsert(Vector *v, size_t index, const void *value)
 {
-    if (index > v->count || index < 0)
+    if (index > v->count)
     {
         return 1;
     }
     if ((v->count + 1) >= v->capacity)
     {
         unsigned char *tmp;
-        v->capacity <<= 1;
-        if ((tmp = realloc(v->data, v->capacity * v->item_size)) == NULL)
+        size_t nc = v->capacity << 1;
+        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
             return 1;
         }
+        v->capacity = nc;
         v->data = tmp;
     }
     unsigned char *target_addr = v->data + (v->item_size * (index + 1));
@@ -156,11 +160,12 @@ int _VectorInsert(Vector *v, size_t index, const void *value)
     if ((v->count + 1) >= v->capacity)
     {
         unsigned char *tmp;
-        v->capacity <<= 1;
+        size_t nc = v->capacity << 1;
         if ((tmp = realloc(v->data, v->capacity * v->item_size)) == NULL)
         {
             return 1;
         }
+        v->capacity = nc;
         v->data = tmp;
     }
     unsigned char *target_addr = v->data + (v->item_size * (index + 1));
@@ -447,15 +452,17 @@ int VectorEnsureCapacity(Vector *v, size_t capacity)
 {
     if (v->capacity < capacity)
     {
-        while (v->capacity < capacity)
+        size_t nc = v->capacity;
+        while (nc < capacity)
         {
-            v->capacity <<= 1;
+            nc <<= 1;
         }
         unsigned char *tmp;
-        if ((tmp = realloc(v->data, v->capacity * v->item_size)) == NULL)
+        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
             return 1;
         }
+        v->data = nc;
         v->data = tmp;
     }
     return 0;
@@ -463,7 +470,7 @@ int VectorEnsureCapacity(Vector *v, size_t capacity)
 
 void *VectorGetAt(Vector *v, size_t index)
 {
-    if (index >= v->count || index < 0)
+    if (index >= v->count)
     {
         return NULL;
     }
@@ -505,7 +512,7 @@ void *VectorGetData(Vector *v)
 
 int VectorReplace(Vector *v, size_t index, const void *value)
 {
-    if (index >= v->count || index < 0)
+    if (index >= v->count)
     {
         return 1;
     }
@@ -520,7 +527,7 @@ void _VectorReplace(Vector *v, size_t index, const void *value)
 
 int VectorCopyTo(Vector *restrict v, size_t index, void *restrict array)
 {
-    if (index >= v->count || index < 0)
+    if (index >= v->count)
     {
         return 1;
     }
@@ -574,4 +581,5 @@ void VectorFree(Vector *v)
     v->count = 0;
     v->capacity = 0;
     free(v->data);
+    v->data = NULL;
 }
