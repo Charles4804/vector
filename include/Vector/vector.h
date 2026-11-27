@@ -82,7 +82,7 @@ VECTOR_API int VectorNew(Vector *v, size_t item_size);
 /**
  * @brief Appends one item to the vector.
  * @param v Initialized vector to modify.
- * @param item Address of at least item_size bytes to copy into the vector.
+ * @param item Address of at least item_size bytes to copy into the vector. Should never point to an item in the vector's storage
  * @return 0 on success; 1 if growing the allocation fails.
  */
 VECTOR_API int VectorAdd(Vector *v, const void *item);

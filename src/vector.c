@@ -161,7 +161,7 @@ int _VectorInsert(Vector *v, size_t index, const void *value)
     {
         unsigned char *tmp;
         size_t nc = v->capacity << 1;
-        if ((tmp = realloc(v->data, v->capacity * v->item_size)) == NULL)
+        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
             return 1;
         }
@@ -429,7 +429,7 @@ int VectorReverseHeap(Vector *v)
 int VectorReverseRangeHeap(Vector *v, size_t a, size_t b)
 {
     unsigned *tmp = malloc(v->item_size);
-    if (tmp == NULL)
+    if (tmp == NULL || a > b || b >= v->count)
     {
         return 1;
     }
@@ -462,7 +462,7 @@ int VectorEnsureCapacity(Vector *v, size_t capacity)
         {
             return 1;
         }
-        v->data = nc;
+        v->capacity = nc;
         v->data = tmp;
     }
     return 0;
