@@ -2,6 +2,10 @@
 
 int VectorNew(Vector *v, size_t item_size)
 {
+    if (item_size == 0)
+    {
+        return 1;
+    }
     v->item_size = item_size;
     v->count = 0;
     v->capacity = 2;
@@ -334,8 +338,12 @@ int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
     return 0;
 }
 
-void VectorReverse(Vector *v)
+int VectorReverse(Vector *v)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
     unsigned char tmp[v->item_size];
     unsigned char *a = v->data;
     unsigned char *b = v->data + (v->item_size * (v->count - 1));
@@ -349,10 +357,19 @@ void VectorReverse(Vector *v)
         a += v->item_size;
         b -= v->item_size;
     }
+    return 0;
 }
 
-void VectorReverseRange(Vector *v, size_t a, size_t b)
+int VectorReverseRange(Vector *v, size_t a, size_t b)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
+    if (a >= b || b > v->count)
+    {
+        return 1;
+    }
     unsigned char tmp[v->item_size];
     unsigned char *aa = v->data + (v->item_size * a);
     unsigned char *bb = v->data + (v->item_size * (b - 1));
@@ -366,10 +383,15 @@ void VectorReverseRange(Vector *v, size_t a, size_t b)
         aa += v->item_size;
         bb -= v->item_size;
     }
+    return 0;
 }
 
-void VectorReverseSafe(Vector *v)
+int VectorReverseSafe(Vector *v)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
     unsigned char *a = v->data;
     unsigned char *b = v->data + (v->item_size * (v->count - 1));
     
@@ -384,10 +406,19 @@ void VectorReverseSafe(Vector *v)
         a += v->item_size;
         b -= v->item_size;
     }
+    return 0;
 }
 
-void VectorReverseRangeSafe(Vector *v, size_t a, size_t b)
+int VectorReverseRangeSafe(Vector *v, size_t a, size_t b)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
+    if (a >= b || b > v->count)
+    {
+        return 1;
+    }
     unsigned char *aa = v->data + (v->item_size * a);
     unsigned char *bb = v->data + (v->item_size * (b - 1));
     
@@ -402,10 +433,15 @@ void VectorReverseRangeSafe(Vector *v, size_t a, size_t b)
         aa += v->item_size;
         bb -= v->item_size;
     }
+    return 0;
 }
 
 int VectorReverseHeap(Vector *v)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
     unsigned *tmp = malloc(v->item_size);
     if (tmp == NULL)
     {
@@ -428,7 +464,15 @@ int VectorReverseHeap(Vector *v)
 
 int VectorReverseRangeHeap(Vector *v, size_t a, size_t b)
 {
-    unsigned *tmp = malloc(v->item_size);
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
+    if (a >= b || b > v->count)
+    {
+        return 1;
+    }
+    unsigned char *tmp = malloc(v->item_size);
     if (tmp == NULL || a > b || b >= v->count)
     {
         return 1;
@@ -450,6 +494,10 @@ int VectorReverseRangeHeap(Vector *v, size_t a, size_t b)
 
 int VectorEnsureCapacity(Vector *v, size_t capacity)
 {
+    if (v == NULL)
+    {
+        return 1;
+    }
     if (v->capacity < capacity)
     {
         size_t nc = v->capacity;

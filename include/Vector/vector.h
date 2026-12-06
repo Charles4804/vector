@@ -230,35 +230,40 @@ VECTOR_API int VectorAddRangeArray(Vector *restrict v, void *restrict array, siz
 
 /**
  * @brief Reverses all items in a non-empty vector using a stack temporary buffer.
- * @param v Vector to reverse.
+ * @param v Vector to reverse. Needs to be a working vector.
+ * @return 0 on success; 1 if v is invalid.
  */
-VECTOR_API void VectorReverse(Vector *v);
+VECTOR_API int VectorReverse(Vector *v);
 
 /**
  * @brief Reverses the items in the half-open range [a, b).
  * @param v Vector to modify.
  * @param a First item index; the range must be non-empty and within the vector.
  * @param b One past the last item index; must be no greater than count.
+ * @return 0 on success; 1 if v is invalid, a is greater than or equal to b, or b is greater than v->count.
  */
-VECTOR_API void VectorReverseRange(Vector *v, size_t a, size_t b);
+VECTOR_API int VectorReverseRange(Vector *v, size_t a, size_t b);
 
 /**
  * @brief Reverses all items in a non-empty vector using byte-by-byte swaps.
  * @param v Vector to reverse.
+ * @return 0 on success; 1 if v is invalid.
  */
-VECTOR_API void VectorReverseSafe(Vector *v);
+VECTOR_API int VectorReverseSafe(Vector *v);
 
 /**
  * @brief Reverses the items in [a, b) using byte-by-byte swaps.
  * @param v Vector to modify.
  * @param a First item index; the range must be non-empty and within the vector.
  * @param b One past the last item index; must be no greater than count.
+ * @return 0 on success; 1 if v is invalid, a is greater than or equal to b, or b is greater than v->count.
  */
-VECTOR_API void VectorReverseRangeSafe(Vector *v, size_t a, size_t b);
+VECTOR_API int VectorReverseRangeSafe(Vector *v, size_t a, size_t b);
 
 /**
  * @brief Reverses all items using a temporary heap allocation.
  * @param v Non-empty vector to reverse.
+ * @return 0 on success; 1 if v is invalid.
  */
 VECTOR_API int VectorReverseHeap(Vector *v);
 
@@ -267,6 +272,7 @@ VECTOR_API int VectorReverseHeap(Vector *v);
  * @param v Vector to modify.
  * @param a First item index; the range must be non-empty and within the vector.
  * @param b One past the last item index; must be no greater than count.
+ * @return 0 on success; 1 if v is invalid, a is greater than or equal to be, or b is grearter than v->count.
  */
 VECTOR_API int VectorReverseRangeHeap(Vector *v, size_t a, size_t b);
 
@@ -276,7 +282,7 @@ VECTOR_API int VectorReverseRangeHeap(Vector *v, size_t a, size_t b);
  * Capacity grows by doubling.
  * @param v Vector to grow.
  * @param capacity Minimum requested capacity in items.
- * @return 0 if capacity is sufficient or growth succeeds; 1 if realloc fails.
+ * @return 0 if capacity is sufficient or growth succeeds; 1 if realloc fails or v is null.
  */
 VECTOR_API int VectorEnsureCapacity(Vector *v, size_t capacity);
 
