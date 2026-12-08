@@ -20,6 +20,10 @@ int VectorNew(Vector *v, size_t item_size)
 
 int VectorAdd(Vector *v, const void *item)
 {
+    if (v == NULL || v->data == NULL || v->item_size == 0)
+    {
+        return 1;
+    }
     if (v->count == v->capacity)
     {
         unsigned char *tmp;
@@ -38,6 +42,10 @@ int VectorAdd(Vector *v, const void *item)
 
 int VectorRemoveAt(Vector *v, size_t index)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
     if (index >= v->count)
     {
         return 1;
@@ -89,7 +97,11 @@ int __VectorRemoveStr(Vector *v, const char *value)
 
 int VectorRemoveRange(Vector *v, size_t a, size_t b)
 {
-    if (a > b || b >= v->count)
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
+    if (a >= b || b >= v->count)
     {
         return 1;
     }
@@ -135,6 +147,10 @@ int __VectorContainsStr(Vector *v, const char *value)
 
 int VectorInsert(Vector *v, size_t index, const void *value)
 {
+    if (v == NULL || v->data == NULL || v->item_size == 0)
+    {
+        return 1;
+    }
     if (index > v->count)
     {
         return 1;
@@ -235,7 +251,11 @@ int _VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t ind
 
 int VectorInsertRange(Vector *v, Vector *src, size_t index)
 {
-    if (index > v->count || index < 0)
+    if (v == NULL || src == NULL || v->data == NULL || src->data == NULL)
+    {
+        return 1;
+    }
+    if (index > v->count)
     {
         return 1;
     }
@@ -265,7 +285,11 @@ int VectorInsertRange(Vector *v, Vector *src, size_t index)
 
 int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t index, size_t count)
 {
-    if (index > v->count || index < 0)
+    if (v == NULL || array == NULL || v->data == NULL)
+    {
+        return 1;
+    }
+    if (index > v->count)
     {
         return 1;
     }
@@ -294,6 +318,14 @@ int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t inde
 
 int VectorAddRange(Vector *dest, Vector *v)
 {
+    if (dest == NULL || v == NULL || dest->data == NULL || v->data == NULL)
+    {
+        return 1;
+    }
+    if (dest->item_size != v->item_size)
+    {
+        return 1;
+    }
     size_t x = dest->count + v->count;
     if (x >= dest->capacity)
     {
@@ -317,6 +349,10 @@ int VectorAddRange(Vector *dest, Vector *v)
 
 int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
 {
+    if (v == NULL || array == NULL || v->data == NULL)
+    {
+        return 1;
+    }
     size_t x = v->count + count;
     if (x >= v->capacity)
     {
@@ -473,7 +509,7 @@ int VectorReverseRangeHeap(Vector *v, size_t a, size_t b)
         return 1;
     }
     unsigned char *tmp = malloc(v->item_size);
-    if (tmp == NULL || a > b || b >= v->count)
+    if (tmp == NULL)
     {
         return 1;
     }
@@ -560,6 +596,10 @@ void *VectorGetData(Vector *v)
 
 int VectorReplace(Vector *v, size_t index, const void *value)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
+    {
+        return 1;
+    }
     if (index >= v->count)
     {
         return 1;
@@ -575,6 +615,10 @@ void _VectorReplace(Vector *v, size_t index, const void *value)
 
 int VectorCopyTo(Vector *restrict v, size_t index, void *restrict array)
 {
+    if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0) 
+    {
+        return 1;
+    }
     if (index >= v->count)
     {
         return 1;
