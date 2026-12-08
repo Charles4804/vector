@@ -101,20 +101,20 @@ int VectorRemoveRange(Vector *v, size_t a, size_t b)
     {
         return 1;
     }
-    if (a >= b || b >= v->count)
+    if (a >= b || b > v->count)
     {
         return 1;
     }
-    memmove(v->data + (v->item_size * a), v->data + (v->item_size * (b + 1)), v->item_size * (v->count - (b + 1)));
+    memmove(v->data + (v->item_size * a), v->data + (v->item_size * b), v->item_size * (v->count - b));
     
-    v->count -= (b - a) + 1;
+    v->count -= b - a;
     return 0;
 }
 
 void _VectorRemoveRange(Vector *v, size_t a, size_t b)
 {
-    memmove(v->data + (v->item_size * a), v->data + (v->item_size * (b + 1)), v->item_size * (v->count - (b + 1)));
-    v->count -= (b - a) + 1;
+    memmove(v->data + (v->item_size * a), v->data + (v->item_size * b), v->item_size * (v->count - b));
+    v->count -= b - a;
 }
 
 int __VectorContains(Vector *v, const void *value)

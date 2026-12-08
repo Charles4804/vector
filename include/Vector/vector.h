@@ -121,18 +121,18 @@ VECTOR_API int __VectorRemove(Vector *v, const void *value);
 VECTOR_API int __VectorRemoveStr(Vector *v, const char *value);
 
 /**
- * @brief Removes the inclusive index range [a, b], shifting later items left.
+ * @brief Removes the items in the half-open range [a, b), shifting later items left.
  * @param v Vector to modify.
  * @param a First index to remove.
  * @param b Last index to remove.
- * @return 0 on success; 1 if a > b or b is outside the vector.
+ * @return 0 on success; 1 if a >= b or b is outside the vector.
  */
 VECTOR_API int VectorRemoveRange(Vector *v, size_t a, size_t b);
 
 /**
- * @brief Removes the inclusive index range [a, b] without bounds checking.
+ * @brief Removes the items in the half-open range [a, b), without bounds checking.
  * @param v Vector to modify.
- * @param a First index to remove; must not exceed b.
+ * @param a First index to remove; must not exceed b or equal to b.
  * @param b Last index to remove; must be less than count.
  */
 VECTOR_API void _VectorRemoveRange(Vector *v, size_t a, size_t b);
