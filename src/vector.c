@@ -2,7 +2,7 @@
 
 int VectorNew(Vector *v, size_t item_size)
 {
-    if (item_size == 0)
+    if (v == NULL || item_size == 0)
     {
         return 1;
     }
@@ -27,7 +27,15 @@ int VectorAdd(Vector *v, const void *item)
     if (v->count == v->capacity)
     {
         unsigned char *tmp;
+        if (v->capacity > (size_t)-1 / 2)
+        {
+            return 1;
+        }
         size_t nc = v->capacity << 1;
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
+        }
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
             return 1;
@@ -36,6 +44,10 @@ int VectorAdd(Vector *v, const void *item)
         v->data = tmp;
     }
     memcpy(v->data + (v->count * v->item_size), item, v->item_size);
+    if (v->count == (size_t)-1)
+    {
+        return 1;
+    }
     v->count++;
     return 0;
 }
@@ -151,14 +163,22 @@ int VectorInsert(Vector *v, size_t index, const void *value)
     {
         return 1;
     }
-    if (index > v->count)
+    if (index > v->count || v->count == (size_t)-1)
     {
         return 1;
     }
     if ((v->count + 1) >= v->capacity)
     {
         unsigned char *tmp;
+        if (v->capacity > (size_t)-1 / 2)
+        {
+            return 1;
+        }
         size_t nc = v->capacity << 1;
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
+        }
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
             return 1;
@@ -171,6 +191,10 @@ int VectorInsert(Vector *v, size_t index, const void *value)
     memmove(target_addr, src_addr, v->item_size * (v->count - index));
     memcpy(src_addr, value, v->item_size);
 
+    if (v->count == (size_t)-1)
+    {
+        return 1;
+    }
     v->count++;
     return 0;    
 }
@@ -255,7 +279,7 @@ int VectorInsertRange(Vector *v, Vector *src, size_t index)
     {
         return 1;
     }
-    if (index > v->count)
+    if (index > v->count || v->count > (size_t)-1 - src->count)
     {
         return 1;
     }
@@ -265,6 +289,10 @@ int VectorInsertRange(Vector *v, Vector *src, size_t index)
         size_t nc = v->capacity;
         while (nc < x)
         {
+            if (nc > (size_t)-1 / 2)
+            {
+                return 1;
+            }
             nc <<= 1;
         }
         unsigned char *tmp;
@@ -289,7 +317,7 @@ int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t inde
     {
         return 1;
     }
-    if (index > v->count)
+    if (index > v->count || v->count > (size_t)-1 - count)
     {
         return 1;
     }
@@ -299,6 +327,10 @@ int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t inde
         size_t nc = v->capacity;
         while (nc < x)
         {
+            if (nc > (size_t)-1 / 2)
+            {
+                return 1;
+            }
             nc <<= 1;
         }
         unsigned char *tmp;
@@ -322,16 +354,21 @@ int VectorAddRange(Vector *dest, Vector *v)
     {
         return 1;
     }
-    if (dest->item_size != v->item_size)
+    if (dest->item_size != v->item_size || dest->count > (size_t)-1 - v->count)
     {
         return 1;
     }
+
     size_t x = dest->count + v->count;
     if (x >= dest->capacity)
     {
         size_t nc = dest->capacity;
         while (nc < x)
         {
+            if (nc > (size_t)-1 / 2)
+            {
+                return 1;
+            }
             nc <<= 1;
         }
         unsigned char *tmp;
@@ -349,7 +386,7 @@ int VectorAddRange(Vector *dest, Vector *v)
 
 int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
 {
-    if (v == NULL || array == NULL || v->data == NULL)
+    if (v == NULL || array == NULL || v->data == NULL || v->count > (size_t)-1 - count)
     {
         return 1;
     }
@@ -359,6 +396,10 @@ int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
         size_t nc = v->capacity;
         while (nc < x)
         {
+            if (nc > (size_t)-1 / 2)
+            {
+                return 1;
+            }
             nc <<= 1;
         }
         unsigned char *tmp;
@@ -539,6 +580,10 @@ int VectorEnsureCapacity(Vector *v, size_t capacity)
         size_t nc = v->capacity;
         while (nc < capacity)
         {
+            if (nc > (size_t)-1 / 2)
+            {
+                return 1;
+            }
             nc <<= 1;
         }
         unsigned char *tmp;
@@ -664,11 +709,23 @@ size_t __VectorGetIndexStr(Vector *v, const char *value)
 
 void VectorClear(Vector *v)
 {
-    v->count = 0;
+    if (v == NULL || v->data == NULL || v->item_size == 0 || v->capacity == 0)
+    {
+        return;
+    }
+    if (v->capacity > (size_t)-1 / v->item_size)
+    {
+        return;
+    }
+    memset(v->data, 0, v->item_size * v->capacity);
 }
 
 void VectorFree(Vector *v)
 {
+    if (v == NULL)
+    {
+        return;
+    }
     v->item_size = 0;
     v->count = 0;
     v->capacity = 0;

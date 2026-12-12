@@ -92,6 +92,9 @@ VECTOR_API int VectorAdd(Vector *v, const void *item);
  * @param v Initialized vector to modify.
  * @param index Index of the item to remove.
  * @return 0 if removed; 1 if index is outside the vector.
+ *
+ * @warning Removal does not erase the removed item's bytes. Shifting later
+ * items may leave copies of sensitive data in the backing storage.
  */
 VECTOR_API int VectorRemoveAt(Vector *v, size_t index);
 
@@ -99,6 +102,9 @@ VECTOR_API int VectorRemoveAt(Vector *v, size_t index);
  * @brief Removes the item at index and shifts later items left, without bounds checking.
  * @param v Vector to modify.
  * @param index Index to remove; must be less than count.
+ *
+ * @warning Removal does not erase the removed item's bytes. Shifting later
+ * items may leave copies of sensitive data in the backing storage.
  */
 VECTOR_API void _VectorRemoveAt(Vector *v, size_t index);
 
@@ -107,6 +113,9 @@ VECTOR_API void _VectorRemoveAt(Vector *v, size_t index);
  * @param v Vector to search and modify.
  * @param value Address of item_size bytes to compare.
  * @return 0 if an item was removed; 1 if no item matched.
+ *
+ * @warning Removal does not erase the removed item's bytes. Shifting later
+ * items may leave copies of sensitive data in the backing storage.
  */
 VECTOR_API int __VectorRemove(Vector *v, const void *value);
 
@@ -117,6 +126,9 @@ VECTOR_API int __VectorRemove(Vector *v, const void *value);
  * @param v Vector to search and modify.
  * @param value String to compare against stored strings.
  * @return 0 if an item was removed; 1 if no item matched.
+ *
+ * @warning Removal does not erase the removed item bytes or the underlying
+ * string storage. Shifting item pointers may leave sensitive copies elsewhere.
  */
 VECTOR_API int __VectorRemoveStr(Vector *v, const char *value);
 
@@ -126,6 +138,9 @@ VECTOR_API int __VectorRemoveStr(Vector *v, const char *value);
  * @param a First index to remove.
  * @param b Last index to remove.
  * @return 0 on success; 1 if a >= b or b is outside the vector.
+ *
+ * @warning Removal does not erase the removed item bytes. Shifting later
+ * items may leave copies of sensitive data in the backing storage.
  */
 VECTOR_API int VectorRemoveRange(Vector *v, size_t a, size_t b);
 
@@ -134,6 +149,9 @@ VECTOR_API int VectorRemoveRange(Vector *v, size_t a, size_t b);
  * @param v Vector to modify.
  * @param a First index to remove; must not exceed b or equal to b.
  * @param b Last index to remove; must be less than count.
+ *
+ * @warning Removal does not erase the removed item bytes. Shifting later
+ * items may leave copies of sensitive data in the backing storage.
  */
 VECTOR_API void _VectorRemoveRange(Vector *v, size_t a, size_t b);
 
@@ -366,12 +384,26 @@ VECTOR_API size_t __VectorGetIndex(Vector *v, const void *value);
  */
 VECTOR_API size_t __VectorGetIndexStr(Vector *v, const char *value);
 
-/** Sets the item count to zero without freeing storage. */
+/**
+ * @brief Zeros the entire backing allocation.
+ *
+ * This leaves item_size, count, and capacity unchanged. It does not provide
+ * secure deletion of sensitive data.
+ *
+ * @warning The ordinary memset write may be optimized away or leave copies
+ * elsewhere in memory.
+ *
+ * @param v Vector whose backing allocation should be cleared.
+ */
 VECTOR_API void VectorClear(Vector *v);
 
 /**
  * @brief Frees the backing storage and resets item_size, count, and capacity.
- * @param v Vector to release; its data member is not set to NULL afterward.
+ *
+ * @warning This function does not erase the contents before releasing memory.
+ * Remaining bytes may stay visible until the allocator reuses the memory.
+ * 
+ * @param v Vector to release. Afterward, data is NULL.
  */
 VECTOR_API void VectorFree(Vector *v);
 
