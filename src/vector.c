@@ -9,6 +9,10 @@ int VectorNew(Vector *v, size_t item_size)
     v->item_size = item_size;
     v->count = 0;
     v->capacity = 2;
+    if (v->capacity > (size_t)-1 / v->item_size)
+    {
+        return 1;
+    }
     if ((v->data = malloc(v->capacity * v->item_size)) == NULL)
     {
         v->item_size = 0;
@@ -295,6 +299,10 @@ int VectorInsertRange(Vector *v, Vector *src, size_t index)
             }
             nc <<= 1;
         }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
+        }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
@@ -332,6 +340,10 @@ int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t inde
                 return 1;
             }
             nc <<= 1;
+        }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
         }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
@@ -371,6 +383,10 @@ int VectorAddRange(Vector *dest, Vector *v)
             }
             nc <<= 1;
         }
+        if (nc > (size_t)-1 / dest->item_size)
+        {
+            return 1;
+        }
         unsigned char *tmp;
         if ((tmp = realloc(dest->data, nc * dest->item_size)) == NULL)
         {
@@ -401,6 +417,10 @@ int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
                 return 1;
             }
             nc <<= 1;
+        }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
         }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
@@ -585,6 +605,10 @@ int VectorEnsureCapacity(Vector *v, size_t capacity)
                 return 1;
             }
             nc <<= 1;
+        }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
         }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
