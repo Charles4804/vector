@@ -267,7 +267,7 @@ VECTOR_API int VectorReverseRange(Vector *v, size_t a, size_t b);
  * @param v Vector to reverse.
  * @return 0 on success; 1 if v is invalid.
  */
-VECTOR_API int VectorReverseSafe(Vector *v);
+VECTOR_API int VectorReverseBytewise(Vector *v);
 
 /**
  * @brief Reverses the items in [a, b) using byte-by-byte swaps.
@@ -276,7 +276,7 @@ VECTOR_API int VectorReverseSafe(Vector *v);
  * @param b One past the last item index; must be no greater than count.
  * @return 0 on success; 1 if v is invalid, a is greater than or equal to b, or b is greater than v->count.
  */
-VECTOR_API int VectorReverseRangeSafe(Vector *v, size_t a, size_t b);
+VECTOR_API int VectorReverseRangeBytewise(Vector *v, size_t a, size_t b);
 
 /**
  * @brief Reverses all items using a temporary heap allocation.
@@ -359,14 +359,14 @@ VECTOR_API void _VectorReplace(Vector *v, size_t index, const void *value);
  * @param array Destination with room for (count - index) * item_size bytes.
  * @return 0 on success; 1 if index is outside the vector.
  */
-VECTOR_API int VectorCopyTo(Vector *restrict v, size_t index, void *restrict array);
+VECTOR_API int VectorCopyRangeTo(Vector *restrict v, size_t index, void *restrict array);
 
 /**
  * @brief Copies all vector items into array.
  * @param v Source vector.
  * @param array Destination with room for count * item_size bytes.
  */
-VECTOR_API void VectorCopy(Vector *restrict v, void *restrict array);
+VECTOR_API void VectorCopyTo(Vector *restrict v, void *restrict array);
 
 /**
  * @brief Finds the first item whose bytes match value.

@@ -9,6 +9,10 @@ int VectorNew(Vector *v, size_t item_size)
     v->item_size = item_size;
     v->count = 0;
     v->capacity = 2;
+    if (v->capacity > (size_t)-1 / v->item_size)
+    {
+        return 1;
+    }
     if ((v->data = malloc(v->capacity * v->item_size)) == NULL)
     {
         v->item_size = 0;
@@ -295,6 +299,10 @@ int VectorInsertRange(Vector *v, Vector *src, size_t index)
             }
             nc <<= 1;
         }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
+        }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
@@ -332,6 +340,10 @@ int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t inde
                 return 1;
             }
             nc <<= 1;
+        }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
         }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
@@ -371,6 +383,10 @@ int VectorAddRange(Vector *dest, Vector *v)
             }
             nc <<= 1;
         }
+        if (nc > (size_t)-1 / dest->item_size)
+        {
+            return 1;
+        }
         unsigned char *tmp;
         if ((tmp = realloc(dest->data, nc * dest->item_size)) == NULL)
         {
@@ -401,6 +417,10 @@ int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
                 return 1;
             }
             nc <<= 1;
+        }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
         }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
@@ -463,7 +483,7 @@ int VectorReverseRange(Vector *v, size_t a, size_t b)
     return 0;
 }
 
-int VectorReverseSafe(Vector *v)
+int VectorReverseBytewise(Vector *v)
 {
     if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
     {
@@ -486,7 +506,7 @@ int VectorReverseSafe(Vector *v)
     return 0;
 }
 
-int VectorReverseRangeSafe(Vector *v, size_t a, size_t b)
+int VectorReverseRangeBytewise(Vector *v, size_t a, size_t b)
 {
     if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0)
     {
@@ -586,6 +606,10 @@ int VectorEnsureCapacity(Vector *v, size_t capacity)
             }
             nc <<= 1;
         }
+        if (nc > (size_t)-1 / v->item_size)
+        {
+            return 1;
+        }
         unsigned char *tmp;
         if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
         {
@@ -658,7 +682,7 @@ void _VectorReplace(Vector *v, size_t index, const void *value)
     memcpy(v->data + (index * v->item_size), value, v->item_size);
 }
 
-int VectorCopyTo(Vector *restrict v, size_t index, void *restrict array)
+int VectorCopyRangeTo(Vector *restrict v, size_t index, void *restrict array)
 {
     if (v == NULL || v->data == NULL || v->count == 0 || v->item_size == 0) 
     {
@@ -673,7 +697,7 @@ int VectorCopyTo(Vector *restrict v, size_t index, void *restrict array)
     return 0;
 }
 
-void VectorCopy(Vector *restrict v, void *restrict array)
+void VectorCopyTo(Vector *restrict v, void *restrict array)
 {
     memcpy(array, v->data, v->item_size * v->count);
 }
