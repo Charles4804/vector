@@ -192,32 +192,22 @@ VECTOR_API int VectorInsert(Vector *v, size_t index, const void *value);
 VECTOR_API int _VectorInsert(Vector *v, size_t index, const void *value);
 
 /**
- * @brief Inserts all items from src at index without validating index.
- * @param v Destination vector; must have the same item_size as src.
- * @param src Vector providing items.
- * @param index Insertion position; must be no greater than v->count.
- * @return 0 on success; 1 if growing the allocation fails.
- */
-VECTOR_API int _VectorInsertRange(Vector *restrict v, Vector *restrict src, size_t index);
-
-/**
- * @brief Inserts count items from array at index without validating index.
- * @param v Vector to modify.
- * @param array Source bytes containing count items.
- * @param index Insertion position; must be no greater than v->count.
- * @param count Number of items to insert.
- * @return 0 on success; 1 if growing the allocation fails.
- */
-VECTOR_API int _VectorInsertRangeArray(Vector *restrict, void *restrict array, size_t index, size_t count);
-
-/**
  * @brief Inserts all items from src at index, shifting existing items right.
  * @param v Destination vector; must have the same item_size as src.
  * @param src Vector providing items.
  * @param index Insertion position; count appends to the end.
  * @return 0 on success; 1 if index is greater than count or allocation fails.
  */
-VECTOR_API int VectorInsertRange(Vector *restrict v, Vector *restrict src, size_t index);
+VECTOR_API int VectorInsertVector(Vector *restrict v, Vector *restrict src, size_t index);
+
+/**
+ * @brief Inserts all items from src at index without validating index.
+ * @param v Destination vector; must have the same item_size as src.
+ * @param src Vector providing items.
+ * @param index Insertion position; must be no greater than v->count.
+ * @return 0 on success; 1 if growing the allocation fails.
+ */
+VECTOR_API int _VectorInsertVector(Vector *restrict v, Vector *restrict src, size_t index);
 
 /**
  * @brief Inserts count items from array at index.
@@ -227,7 +217,17 @@ VECTOR_API int VectorInsertRange(Vector *restrict v, Vector *restrict src, size_
  * @param count Number of items to insert.
  * @return 0 on success; 1 if index is greater than count or allocation fails.
  */
-VECTOR_API int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t index, size_t count);
+VECTOR_API int VectorInsertArray(Vector *restrict v, void *restrict array, size_t index, size_t count);
+
+/**
+ * @brief Inserts count items from array at index without validating index.
+ * @param v Vector to modify.
+ * @param array Source bytes containing count items.
+ * @param index Insertion position; must be no greater than v->count.
+ * @param count Number of items to insert.
+ * @return 0 on success; 1 if growing the allocation fails.
+ */
+VECTOR_API int _VectorInsertArray(Vector *restrict, void *restrict array, size_t index, size_t count);
 
 /**
  * @brief Appends all items from v to dest.
@@ -235,7 +235,7 @@ VECTOR_API int VectorInsertRangeArray(Vector *restrict v, void *restrict array, 
  * @param v Vector providing items.
  * @return 0 on success; 1 if growing dest fails.
  */
-VECTOR_API int VectorAddRange(Vector *restrict dest ,Vector *restrict v);
+VECTOR_API int VectorAddVector(Vector *restrict dest ,Vector *restrict v);
 
 /**
  * @brief Appends items from array to v.
@@ -244,7 +244,7 @@ VECTOR_API int VectorAddRange(Vector *restrict dest ,Vector *restrict v);
  * @param count Number of items to append.
  * @return 0 on success; 1 if growing v fails.
  */
-VECTOR_API int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count);
+VECTOR_API int VectorAddArray(Vector *restrict v, void *restrict array, size_t count);
 
 /**
  * @brief Reverses all items in a non-empty vector using a stack temporary buffer.
@@ -267,7 +267,7 @@ VECTOR_API int VectorReverseRange(Vector *v, size_t a, size_t b);
  * @param v Vector to reverse.
  * @return 0 on success; 1 if v is invalid.
  */
-VECTOR_API int VectorReverseSafe(Vector *v);
+VECTOR_API int VectorReverseBytewise(Vector *v);
 
 /**
  * @brief Reverses the items in [a, b) using byte-by-byte swaps.
@@ -276,7 +276,7 @@ VECTOR_API int VectorReverseSafe(Vector *v);
  * @param b One past the last item index; must be no greater than count.
  * @return 0 on success; 1 if v is invalid, a is greater than or equal to b, or b is greater than v->count.
  */
-VECTOR_API int VectorReverseRangeSafe(Vector *v, size_t a, size_t b);
+VECTOR_API int VectorReverseRangeBytewise(Vector *v, size_t a, size_t b);
 
 /**
  * @brief Reverses all items using a temporary heap allocation.
@@ -359,14 +359,14 @@ VECTOR_API void _VectorReplace(Vector *v, size_t index, const void *value);
  * @param array Destination with room for (count - index) * item_size bytes.
  * @return 0 on success; 1 if index is outside the vector.
  */
-VECTOR_API int VectorCopyTo(Vector *restrict v, size_t index, void *restrict array);
+VECTOR_API int VectorCopyRangeTo(Vector *restrict v, size_t index, void *restrict array);
 
 /**
  * @brief Copies all vector items into array.
  * @param v Source vector.
  * @param array Destination with room for count * item_size bytes.
  */
-VECTOR_API void VectorCopy(Vector *restrict v, void *restrict array);
+VECTOR_API void VectorCopyTo(Vector *restrict v, void *restrict array);
 
 /**
  * @brief Finds the first item whose bytes match value.
