@@ -225,65 +225,13 @@ int _VectorInsert(Vector *v, size_t index, const void *value)
     return 0;    
 }
 
-int _VectorInsertRange(Vector *v, Vector *src, size_t index)
-{
-    size_t x = v->count + src->count;
-    if (x >= v->capacity)
-    {
-        size_t nc = v->capacity;
-        while (nc < x)
-        {
-            nc <<= 1;
-        }
-        unsigned char *tmp;
-        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
-        {
-            return 1;
-        }
-        v->capacity = nc;
-        v->data = tmp;
-    }
-    unsigned char *s = v->data + (v->item_size * index);
-
-    memmove(s + (v->item_size * src->count), s, v->item_size * (v->count - index));
-    memcpy(s, src->data, v->item_size * src->count);
-    v->count = x;
-    return 0;
-}
-
-int _VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t index, size_t count)
-{
-    size_t x = v->count + count;
-    if (x >= v->capacity)
-    {
-        size_t nc = v->capacity;
-        while (nc < x)
-        {
-            nc <<= 1;
-        }
-        unsigned char *tmp;
-        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
-        {
-            return 1;
-        }
-        v->capacity = nc;
-        v->data = tmp;
-    }
-    unsigned char *s = v->data + (v->item_size * index);
-    memmove(s + (v->item_size * count), s, v->item_size * (v->count - index));
-    memcpy(s, array, v->item_size * count);
-    v->count = x;
-    return 0;
-}
-
-
-int VectorInsertRange(Vector *v, Vector *src, size_t index)
+int VectorInsertVector(Vector *v, Vector *src, size_t index)
 {
     if (v == NULL || src == NULL || v->data == NULL || src->data == NULL)
     {
         return 1;
     }
-    if (index > v->count || v->count > (size_t)-1 - src->count)
+    if (index > v->count || v->count > (size_t)-1 - src->count) // TODO: Check if src and v have the same item_size
     {
         return 1;
     }
@@ -319,7 +267,33 @@ int VectorInsertRange(Vector *v, Vector *src, size_t index)
     return 0;
 }
 
-int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t index, size_t count)
+int _VectorInsertVector(Vector *v, Vector *src, size_t index)
+{
+    size_t x = v->count + src->count;
+    if (x >= v->capacity)
+    {
+        size_t nc = v->capacity;
+        while (nc < x)
+        {
+            nc <<= 1;
+        }
+        unsigned char *tmp;
+        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
+        {
+            return 1;
+        }
+        v->capacity = nc;
+        v->data = tmp;
+    }
+    unsigned char *s = v->data + (v->item_size * index);
+
+    memmove(s + (v->item_size * src->count), s, v->item_size * (v->count - index));
+    memcpy(s, src->data, v->item_size * src->count);
+    v->count = x;
+    return 0;
+}
+
+int VectorInsertArray(Vector *restrict v, void *restrict array, size_t index, size_t count)
 {
     if (v == NULL || array == NULL || v->data == NULL)
     {
@@ -360,13 +334,38 @@ int VectorInsertRangeArray(Vector *restrict v, void *restrict array, size_t inde
     return 0;
 }
 
-int VectorAddRange(Vector *dest, Vector *v)
+int _VectorInsertArray(Vector *restrict v, void *restrict array, size_t index, size_t count)
+{
+    size_t x = v->count + count;
+    if (x >= v->capacity)
+    {
+        size_t nc = v->capacity;
+        while (nc < x)
+        {
+            nc <<= 1;
+        }
+        unsigned char *tmp;
+        if ((tmp = realloc(v->data, nc * v->item_size)) == NULL)
+        {
+            return 1;
+        }
+        v->capacity = nc;
+        v->data = tmp;
+    }
+    unsigned char *s = v->data + (v->item_size * index);
+    memmove(s + (v->item_size * count), s, v->item_size * (v->count - index));
+    memcpy(s, array, v->item_size * count);
+    v->count = x;
+    return 0;
+}
+
+int VectorAddVector(Vector *dest, Vector *v)
 {
     if (dest == NULL || v == NULL || dest->data == NULL || v->data == NULL)
     {
         return 1;
     }
-    if (dest->item_size != v->item_size || dest->count > (size_t)-1 - v->count)
+    if (dest->item_size != v->item_size || dest->count > (size_t)-1 - v->count) //TODO: Check if both have the same item_size
     {
         return 1;
     }
@@ -400,7 +399,7 @@ int VectorAddRange(Vector *dest, Vector *v)
     return 0;
 }
 
-int VectorAddRangeArray(Vector *restrict v, void *restrict array, size_t count)
+int VectorAddArray(Vector *restrict v, void *restrict array, size_t count)
 {
     if (v == NULL || array == NULL || v->data == NULL || v->count > (size_t)-1 - count)
     {
