@@ -231,7 +231,7 @@ int VectorInsertVector(Vector *v, Vector *src, size_t index)
     {
         return 1;
     }
-    if (index > v->count || v->count > (size_t)-1 - src->count) // TODO: Check if src and v have the same item_size
+    if (v->item_size != src->item_size || index > v->count || v->count > (size_t)-1 - src->count)
     {
         return 1;
     }
@@ -365,7 +365,7 @@ int VectorAddVector(Vector *dest, Vector *v)
     {
         return 1;
     }
-    if (dest->item_size != v->item_size || dest->count > (size_t)-1 - v->count) //TODO: Check if both have the same item_size
+    if (dest->item_size != v->item_size || dest->count > (size_t)-1 - v->count)
     {
         return 1;
     }
