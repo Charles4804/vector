@@ -196,7 +196,7 @@ VECTOR_API int _VectorInsert(Vector *v, size_t index, const void *value);
  * @param v Destination vector; must have the same item_size as src.
  * @param src Vector providing items.
  * @param index Insertion position; count appends to the end.
- * @return 0 on success; 1 if index is greater than count or allocation fails.
+ * @return 0 on success; 1 if v and src are either invalid or v and src do not have the same item size or index is greater than count or allocation fails.
  */
 VECTOR_API int VectorInsertVector(Vector *restrict v, Vector *restrict src, size_t index);
 
@@ -233,7 +233,7 @@ VECTOR_API int _VectorInsertArray(Vector *restrict, void *restrict array, size_t
  * @brief Appends all items from v to dest.
  * @param dest Destination vector; item_size must match v->item_size.
  * @param v Vector providing items.
- * @return 0 on success; 1 if growing dest fails.
+ * @return 0 on success; 1 if dest and v are either invalid or dest and v do not have the same item size or growing dest fails.
  */
 VECTOR_API int VectorAddVector(Vector *restrict dest ,Vector *restrict v);
 
